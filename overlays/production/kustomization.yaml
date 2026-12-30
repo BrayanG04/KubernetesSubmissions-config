@@ -2,57 +2,60 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
-  - ../../base
-  - ../../production-extra
+- ../../base
+- ../../production-extra
 
 namespace: production
 
 images:
-  - name: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-app
-    newTag: "4.6-delete"
-  - name: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-backend
-    newTag: "4.6-delete"
-  - name: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-broadcaster
-    newTag: "4.6"
+- name: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-app
+  newName: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-app
+  newTag: ee2d95bd35ffc45339e1a6f615bc6d4512cb8f6e
+- name: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-backend
+  newName: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-backend
+  newTag: ee2d95bd35ffc45339e1a6f615bc6d4512cb8f6e
+- name: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-broadcaster
+  newName: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-broadcaster
+  newTag: ee2d95bd35ffc45339e1a6f615bc6d4512cb8f6e
+
 
 patches:
-  - target:
-      group: apps
-      version: v1
-      kind: Deployment
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
       name: todo-backend
-    patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: todo-backend
-      spec:
-        template:
-          spec:
-            containers:
-              - name: todo-backend
-                env:
-                  - name: NATS_SUBJECT
-                    value: todos.status.production
-
-  - target:
-      group: apps
-      version: v1
-      kind: Deployment
+    spec:
+      template:
+        spec:
+          containers:
+            - name: todo-backend
+              env:
+                - name: NATS_SUBJECT
+                  value: todos.status.production
+  target:
+    group: apps
+    kind: Deployment
+    name: todo-backend
+    version: v1
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
       name: todo-broadcaster
-    patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: todo-broadcaster
-      spec:
-        replicas: 1
-        template:
-          spec:
-            containers:
-              - name: todo-broadcaster
-                env:
-                  - name: NATS_SUBJECT
-                    value: todos.status.production
-                  - name: NATS_QUEUE_GROUP
-                    value: todo-broadcasters-production
+    spec:
+      replicas: 1
+      template:
+        spec:
+          containers:
+            - name: todo-broadcaster
+              env:
+                - name: NATS_SUBJECT
+                  value: todos.status.production
+                - name: NATS_QUEUE_GROUP
+                  value: todo-broadcasters-production
+  target:
+    group: apps
+    kind: Deployment
+    name: todo-broadcaster
+    version: v1
