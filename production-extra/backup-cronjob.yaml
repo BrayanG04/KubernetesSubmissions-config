@@ -1,0 +1,52 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: todo-database-backup
+  namespace: project
+spec:
+  schedule: "0 0 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          serviceAccountName: todo-backup
+          restartPolicy: Never
+          containers:
+            - name: backup
+              image: google/cloud-sdk:slim
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  set -eu
+                  apt-get update
+                  apt-get install -y --no-install-recommends postgresql-client
+
+                  export PGPASSWORD="$DB_PASSWORD"
+                  BACKUP="/tmp/todos-$(date -u +%Y%m%d-%H%M%S).sql"
+
+                  pg_dump \
+                    --host="$DB_HOST" \
+                    --port="$DB_PORT" \
+                    --username="$DB_USER" \
+                    --dbname="$DB_NAME" \
+                    --file="$BACKUP"
+
+                  gcloud storage cp "$BACKUP" \
+                    "gs://brayan-todo-backups-519121/"
+              envFrom:
+                - configMapRef:
+                    name: todo-postgres-config
+                - secretRef:
+                    name: todo-postgres-secret
+              resources:
+                requests:
+                  cpu: "100m"
+                  memory: "256Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"

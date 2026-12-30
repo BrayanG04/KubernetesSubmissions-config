@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-app-config
+  namespace: project
+data:
+  PORT: "3000"
+  IMAGE_CACHE_DIR: "/usr/src/app/files/todo-image"
+  IMAGE_CACHE_TTL_MS: "600000"
+  IMAGE_SOURCE_URL: "https://picsum.photos/1200"
+  TODO_API_PATH: "/todos"
+  IMAGE_ROUTE: "/image"
+  ROOT_ROUTE: "/"
+  HEALTH_ROUTE: "/health"
+  MAX_TODO_LENGTH: "140"
