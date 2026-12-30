@@ -9,13 +9,13 @@ namespace: staging
 images:
 - name: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-app
   newName: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-app
-  newTag: 78acb31fb6569cb94288e4e119fca0028b8414af
+  newTag: ee2d95bd35ffc45339e1a6f615bc6d4512cb8f6e
 - name: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-backend
   newName: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-backend
-  newTag: 78acb31fb6569cb94288e4e119fca0028b8414af
+  newTag: ee2d95bd35ffc45339e1a6f615bc6d4512cb8f6e
 - name: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-broadcaster
   newName: europe-north1-docker.pkg.dev/kubernetes-519121/dwk-images/todo-broadcaster
-  newTag: 78acb31fb6569cb94288e4e119fca0028b8414af
+  newTag: ee2d95bd35ffc45339e1a6f615bc6d4512cb8f6e
 
 
 patches:
